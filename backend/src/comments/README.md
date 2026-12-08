@@ -42,7 +42,7 @@ comments/
 
 ## API Endpoints
 
-All endpoints require JWT authentication via Bearer token.
+All endpoints require JWT authentication via the httpOnly `token` cookie set at login (an `Authorization: Bearer` header is ignored).
 
 ### Base Path: `/v1/comments`
 
@@ -50,7 +50,7 @@ All endpoints require JWT authentication via Bearer token.
 ```http
 POST /v1/comments
 Content-Type: application/json
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 
 {
   "orderId": "123e4567-e89b-12d3-a456-426614174000",
@@ -64,37 +64,37 @@ Authorization: Bearer <token>
 #### Get All Comments (with filtering)
 ```http
 GET /v1/comments?orderId=123e4567-e89b-12d3-a456-426614174000&type=customer&page=1&limit=20
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 ```
 
 #### Get Single Comment
 ```http
 GET /v1/comments/:id
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 ```
 
 #### Get Comments by Order ID
 ```http
 GET /v1/comments/order/:orderId
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 ```
 
 #### Get Public Comments by Order ID
 ```http
 GET /v1/comments/order/:orderId/public
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 ```
 
 #### Get Internal Comments by Order ID
 ```http
 GET /v1/comments/order/:orderId/internal
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 ```
 
 #### Get Comment Statistics for Order
 ```http
 GET /v1/comments/order/:orderId/stats
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 
 Response:
 {
@@ -112,14 +112,14 @@ Response:
 #### Get Comments by User ID
 ```http
 GET /v1/comments/user/:userId
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 ```
 
 #### Update Comment
 ```http
 PATCH /v1/comments/:id
 Content-Type: application/json
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 
 {
   "content": "Updated comment content",
@@ -131,7 +131,7 @@ Authorization: Bearer <token>
 #### Delete Comment (Soft Delete)
 ```http
 DELETE /v1/comments/:id
-Authorization: Bearer <token>
+Cookie: token=<jwt>
 
 Response: 204 No Content
 ```

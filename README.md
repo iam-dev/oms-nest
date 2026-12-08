@@ -239,11 +239,12 @@ curl -X POST http://localhost:3000/api/v1/auth/email/login \
 
 ### Protected Endpoints
 
-Include the JWT token in requests:
+Login sets httpOnly `token` and `refreshToken` cookies; the backend reads the JWT
+only from the `token` cookie (an `Authorization: Bearer` header is ignored).
+With curl, keep a cookie jar: add `-c cookies.txt` to the login call above, then:
 
 ```bash
-curl http://localhost:3000/api/v1/orders \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+curl -b cookies.txt http://localhost:3000/api/v1/orders
 ```
 
 ---

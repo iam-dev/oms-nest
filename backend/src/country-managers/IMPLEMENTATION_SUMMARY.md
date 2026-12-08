@@ -195,10 +195,15 @@ Look for the "Country Managers" section with all endpoints documented.
 Example using curl:
 
 ```bash
+# Log in first; -c saves the httpOnly auth cookies used by -b below
+curl -c cookies.txt -X POST http://localhost:3000/api/v1/auth/email/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin", "password": "secret"}'
+
 # Create a country manager
 curl -X POST http://localhost:3000/v1/country_managers \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -b cookies.txt \
   -d '{
     "userId": "user-uuid-here",
     "country": "United Kingdom",
@@ -208,15 +213,15 @@ curl -X POST http://localhost:3000/v1/country_managers \
 
 # Get all country managers
 curl -X GET http://localhost:3000/v1/country_managers \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+  -b cookies.txt
 
 # Get country managers by country
 curl -X GET http://localhost:3000/v1/country_managers/country/United%20Kingdom \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+  -b cookies.txt
 
 # Get statistics
 curl -X GET http://localhost:3000/v1/country_managers/statistics/overview \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+  -b cookies.txt
 ```
 
 ## File Structure Summary

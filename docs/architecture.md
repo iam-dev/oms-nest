@@ -360,7 +360,7 @@ Generic, reusable table component (`components/shared/EntityTable.tsx`) used by 
 ### API Service Layer
 
 Centralized in `services/api.ts`:
-- Bearer token from Jotai store with localStorage/cookie fallback
+- Auth via httpOnly `token` cookie, sent with `credentials: 'include'` (no token in JS, no localStorage)
 - OData-style filter building with `escapeODataString()`
 - Base URL: `NEXT_PUBLIC_API_URL` (default `http://localhost:3001`)
 - 30+ entity-specific service files for CRUD operations

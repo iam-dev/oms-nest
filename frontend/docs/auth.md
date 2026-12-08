@@ -215,8 +215,8 @@ The `middleware.ts` file handles route-level authentication:
 import { NextRequest, NextResponse } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  const token = request.cookies.get('auth-token')?.value ||
-                request.headers.get('authorization')?.replace('Bearer ', '');
+  // httpOnly cookie set by the backend at login; no header fallback
+  const token = request.cookies.get('token')?.value;
 
   const { pathname } = request.nextUrl;
 

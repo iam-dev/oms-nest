@@ -1,5 +1,13 @@
 # Backend API Endpoint Status
 
+> **Historical snapshot (January 2026), out of date.** Do not use it as the current state.
+> - Authentication guards are **enabled**: every controller except `home` and `health`
+>   uses `@UseGuards(AuthGuard("jwt"))`, and `ThrottlerGuard` plus `EnhancedRlsGuard`
+>   are global `APP_GUARD`s (`backend/src/app.module.ts`).
+> - Auth uses httpOnly cookies only (`token`, `refreshToken`); tokens are not in
+>   response bodies and `Authorization: Bearer` is ignored.
+> - For the current endpoint list see [`docs/api-reference.md`](../docs/api-reference.md).
+
 ## Summary
 This document tracks the implementation status of NestJS backend endpoints for E2E testing.
 

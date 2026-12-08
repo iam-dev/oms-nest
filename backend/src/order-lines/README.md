@@ -71,10 +71,10 @@ Base path: `/v1/order-lines`
 
 ## Authentication
 
-All endpoints require JWT authentication via Bearer token:
+All endpoints require JWT authentication via the httpOnly `token` cookie set at login:
 
 ```
-Authorization: Bearer <jwt-token>
+Cookie: token=<jwt>
 ```
 
 ## Usage Examples

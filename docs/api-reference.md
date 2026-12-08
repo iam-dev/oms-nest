@@ -23,13 +23,22 @@ Comprehensive documentation for the Order Management System REST API. All endpoi
 
 ## Authentication
 
-### JWT Bearer Token
+### httpOnly Cookies
 
-All protected endpoints require a JWT token in the Authorization header:
+Authentication uses httpOnly cookies, not an `Authorization` header. A successful
+login (or refresh) sets two cookies:
 
-```http
-Authorization: Bearer <your_jwt_token>
-```
+| Cookie | Path | Lifetime | Used by |
+|--------|------|----------|---------|
+| `token` | `/` | 10 hours | every protected endpoint (`JwtStrategy`) |
+| `refreshToken` | `/api/v1/auth/refresh` | 7 days | `POST /api/v1/auth/refresh` only |
+
+Both are `HttpOnly`, `SameSite=Lax`, and `Secure` outside local development. The
+backend reads the JWT **only** from the `token` cookie; an
+`Authorization: Bearer` header is ignored. Browsers must send requests with
+`credentials: 'include'`; scripts must keep a cookie jar (see the examples below).
+
+Tokens are never returned in a response body, so JavaScript cannot read them.
 
 ### Login
 
@@ -50,11 +59,9 @@ The `email` field accepts either a username or email address.
 | `email` | string | Yes | Accepts username or email; auto-lowercased |
 | `password` | string | Yes | |
 
-**Response:** `200 OK`
+**Response:** `200 OK`, with `Set-Cookie` headers for `token` and `refreshToken`
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "tokenExpires": 1700000000000,
   "user": {
     "id": 1,
@@ -147,13 +154,11 @@ All fields are optional. Changing the email triggers a confirmation flow. Changi
 
 **POST** `/api/v1/auth/refresh` — `200 OK`
 
-Requires: JWT-Refresh guard (send the refresh token).
+Requires: JWT-Refresh guard (reads the `refreshToken` cookie).
 
-**Response:**
+**Response:** new `token` and `refreshToken` cookies via `Set-Cookie`, and:
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "tokenExpires": 1700000000000
 }
 ```
@@ -980,21 +985,19 @@ Requires JWT auth for upload. Route prefix: `/api/v1/files`
 
 ```bash
 # Login (use seeded test users — see Getting Started for full list)
-curl -X POST http://localhost:3001/api/v1/auth/email/login \
+# -c saves the auth cookies to a jar
+curl -c cookies.txt -X POST http://localhost:3001/api/v1/auth/email/login \
   -H "Content-Type: application/json" \
   -d '{"email": "admin@omsaddle.com", "password": "AdminPass123!"}'
 
-# List orders (with token)
-curl http://localhost:3001/api/v1/orders?page=1&limit=20 \
-  -H "Authorization: Bearer <your_token>"
+# List orders (-b sends the cookies)
+curl -b cookies.txt "http://localhost:3001/api/v1/orders?page=1&limit=20"
 
 # Search orders
-curl "http://localhost:3001/api/v1/orders/search?customer=John&status=pending&limit=10" \
-  -H "Authorization: Bearer <your_token>"
+curl -b cookies.txt "http://localhost:3001/api/v1/orders/search?customer=John&status=pending&limit=10"
 
 # Get enriched orders (Hydra format)
-curl "http://localhost:3001/api/v1/enriched_orders?page=1&limit=30" \
-  -H "Authorization: Bearer <your_token>"
+curl -b cookies.txt "http://localhost:3001/api/v1/enriched_orders?page=1&limit=30"
 
 # Health check
 curl http://localhost:3001/api/health
@@ -1004,17 +1007,18 @@ curl http://localhost:3001/api/health
 
 ```javascript
 // Login (use seeded test users — see Getting Started for full list)
+// The browser stores the httpOnly cookies; credentials: 'include' sends them back.
 const loginResponse = await fetch('http://localhost:3001/api/v1/auth/email/login', {
   method: 'POST',
+  credentials: 'include',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ email: 'admin@omsaddle.com', password: 'AdminPass123!' })
 });
 
-const { token, refreshToken, tokenExpires, user } = await loginResponse.json();
+const { tokenExpires, user } = await loginResponse.json();
 
-// Use token for requests
 const ordersResponse = await fetch('http://localhost:3001/api/v1/orders?page=1&limit=20', {
-  headers: { 'Authorization': `Bearer ${token}` }
+  credentials: 'include'
 });
 
 const { data, total, pages } = await ordersResponse.json();

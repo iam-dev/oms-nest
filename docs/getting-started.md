@@ -150,7 +150,7 @@ curl -X POST http://localhost:3001/api/v1/auth/email/login \
   -d '{"email": "admin@omsaddle.com", "password": "AdminPass123!"}'
 ```
 
-The response includes a JWT `token` and `refreshToken`. Use the token as a Bearer header for authenticated requests.
+Login sets httpOnly `token` and `refreshToken` cookies (they are not in the JSON body). With curl, add `-c cookies.txt` to the login call and `-b cookies.txt` to later requests; browsers send them automatically with `credentials: 'include'`.
 
 ## Development Commands
 
