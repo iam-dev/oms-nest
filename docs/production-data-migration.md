@@ -27,7 +27,7 @@ PD=$REPO/backend/src/database/seeds/relational/production-data
 
 ## What you need
 
-- Docker running, `python3`, Node.js 20+ with `npm install` done in `backend/`
+- Docker running, `python3`, Node.js 22.13+ with `npm install` done in `backend/`
 - The local dev PostgreSQL container: `cd backend && docker compose up -d postgres` (container `backend-postgres-1`, user `oms`, from `backend/.env`)
 - The export file, for example `ordermysaddle-23-09-2026.sql.zip`
 

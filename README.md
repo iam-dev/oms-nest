@@ -14,7 +14,7 @@ A modern Order Management System for saddle manufacturing, built with NestJS (ba
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22 (22.13 or newer; `nvm use` picks it up from `.nvmrc`)
 - Docker & Docker Compose
 - PostgreSQL 15+ (or use Docker)
 - Redis (or use Docker)
