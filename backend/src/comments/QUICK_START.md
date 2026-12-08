@@ -73,10 +73,17 @@ async deleteComment(commentId: string) {
 
 ### cURL Examples
 
+#### Log in (saves the httpOnly auth cookies to cookies.txt)
+```bash
+curl -c cookies.txt -X POST http://localhost:3000/api/v1/auth/email/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "admin", "password": "secret"}'
+```
+
 #### Create Comment
 ```bash
 curl -X POST http://localhost:3000/v1/comments \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -b cookies.txt \
   -H "Content-Type: application/json" \
   -d '{
     "orderId": "123e4567-e89b-12d3-a456-426614174000",
@@ -90,19 +97,19 @@ curl -X POST http://localhost:3000/v1/comments \
 #### Get Comments for Order
 ```bash
 curl -X GET http://localhost:3000/v1/comments/order/123e4567-e89b-12d3-a456-426614174000 \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+  -b cookies.txt
 ```
 
 #### Get Comment Statistics
 ```bash
 curl -X GET http://localhost:3000/v1/comments/order/123e4567-e89b-12d3-a456-426614174000/stats \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+  -b cookies.txt
 ```
 
 #### Update Comment
 ```bash
 curl -X PATCH http://localhost:3000/v1/comments/550e8400-e29b-41d4-a716-446655440000 \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -b cookies.txt \
   -H "Content-Type: application/json" \
   -d '{
     "content": "Updated: Customer confirmed color change",
@@ -113,7 +120,7 @@ curl -X PATCH http://localhost:3000/v1/comments/550e8400-e29b-41d4-a716-44665544
 #### Delete Comment
 ```bash
 curl -X DELETE http://localhost:3000/v1/comments/550e8400-e29b-41d4-a716-446655440000 \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+  -b cookies.txt
 ```
 
 ## Comment Types
@@ -152,7 +159,7 @@ GET /v1/comments?sortBy=created_at&sortOrder=DESC
 
 3. Navigate to the "Comments" section
 
-4. Click "Authorize" and enter your JWT token
+4. Log in via `POST /api/v1/auth/email/login` in Swagger; the browser then sends the `token` cookie automatically
 
 5. Try out the endpoints interactively
 

@@ -334,9 +334,10 @@ const ClientLayoutWrapper = ({ children }) => {
         ↓
 3. JWT Token Generation
         ↓
-4. Token Storage (localStorage)
+4. Backend sets httpOnly `token` + `refreshToken` cookies
+   (never readable from JavaScript, never in localStorage)
         ↓
-5. Automatic Header Injection
+5. Browser sends cookies automatically (`credentials: 'include'`)
         ↓
 6. Route Protection (Middleware)
         ↓

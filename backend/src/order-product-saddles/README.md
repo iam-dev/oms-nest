@@ -46,7 +46,7 @@ This module follows NestJS best practices and the established patterns in the OM
 
 ## API Endpoints
 
-All endpoints require JWT authentication via `Authorization: Bearer <token>` header.
+All endpoints require JWT authentication via the httpOnly `token` cookie set at login (an `Authorization: Bearer` header is ignored).
 
 ### Base Path: `/v1/order_product_saddles`
 
@@ -198,8 +198,8 @@ const totalQty = await this.orderProductSaddleService.getTotalQuantityByOrderId(
 // Create order-product relationship
 const response = await fetch('/v1/order_product_saddles', {
   method: 'POST',
+  credentials: 'include', // sends the httpOnly auth cookie
   headers: {
-    'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
@@ -301,7 +301,7 @@ describe('OrderProductSaddleController (e2e)', () => {
   it('/POST order_product_saddles', () => {
     return request(app.getHttpServer())
       .post('/v1/order_product_saddles')
-      .set('Authorization', `Bearer ${token}`)
+      .set('Cookie', `token=${token}`)
       .send({
         orderId: 'order-uuid',
         productId: 'product-uuid',

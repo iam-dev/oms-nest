@@ -88,14 +88,36 @@ describe("AuthController", () => {
       const result = await controller.login(loginDto, res);
 
       // Assert
-      expect(result).toEqual(mockLoginResponse);
+      expect(result).toEqual({
+        tokenExpires: mockLoginResponse.tokenExpires,
+        user: mockLoginResponse.user,
+      });
       expect(authService.validateLogin).toHaveBeenCalledWith(loginDto);
       expect(authService.validateLogin).toHaveBeenCalledTimes(1);
       expect(res.cookie).toHaveBeenCalledWith(
         "token",
         mockLoginResponse.token,
-        expect.any(Object),
+        expect.objectContaining({ httpOnly: true }),
       );
+      expect(res.cookie).toHaveBeenCalledWith(
+        "refreshToken",
+        mockLoginResponse.refreshToken,
+        expect.objectContaining({ httpOnly: true }),
+      );
+    });
+
+    it("should not expose tokens in the response body", async () => {
+      // Tokens travel only as httpOnly cookies; returning them in JSON would
+      // make them readable by any script that observes the login response.
+      authService.validateLogin.mockResolvedValue(mockLoginResponse);
+
+      const result = await controller.login(
+        { email: "test@example.com", password: "password123" },
+        mockResponse(),
+      );
+
+      expect(result).not.toHaveProperty("token");
+      expect(result).not.toHaveProperty("refreshToken");
     });
 
     it("should throw UnprocessableEntityException for invalid credentials", async () => {
@@ -130,7 +152,10 @@ describe("AuthController", () => {
       const result = await controller.login(loginDto, mockResponse());
 
       // Assert
-      expect(result).toEqual(mockLoginResponse);
+      expect(result).toEqual({
+        tokenExpires: mockLoginResponse.tokenExpires,
+        user: mockLoginResponse.user,
+      });
       expect(authService.validateLogin).toHaveBeenCalledWith(loginDto);
     });
   });
@@ -344,7 +369,7 @@ describe("AuthController", () => {
   });
 
   describe("refresh", () => {
-    it("should return new tokens with valid refresh token", async () => {
+    it("should set new token cookies with valid refresh token", async () => {
       // Arrange
       const mockRequest = {
         user: { sessionId: 123, hash: "session-hash" },
@@ -356,11 +381,20 @@ describe("AuthController", () => {
       const result = await controller.refresh(mockRequest, res);
 
       // Assert
-      expect(result).toEqual(mockRefreshResponse);
+      expect(result).toEqual({
+        tokenExpires: mockRefreshResponse.tokenExpires,
+      });
+      expect(result).not.toHaveProperty("token");
+      expect(result).not.toHaveProperty("refreshToken");
       expect(res.cookie).toHaveBeenCalledWith(
         "token",
         mockRefreshResponse.token,
-        expect.any(Object),
+        expect.objectContaining({ httpOnly: true }),
+      );
+      expect(res.cookie).toHaveBeenCalledWith(
+        "refreshToken",
+        mockRefreshResponse.refreshToken,
+        expect.objectContaining({ httpOnly: true }),
       );
       expect(authService.refreshToken).toHaveBeenCalledWith({
         sessionId: mockRequest.user.sessionId,

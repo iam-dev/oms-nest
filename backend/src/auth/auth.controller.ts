@@ -22,10 +22,12 @@ import { AuthResetPasswordDto } from "./dto/auth-reset-password.dto";
 import { AuthUpdateDto } from "./dto/auth-update.dto";
 import { AuthGuard } from "@nestjs/passport";
 import { AuthRegisterLoginDto } from "./dto/auth-register-login.dto";
-import { LoginResponseDto } from "./dto/login-response.dto";
+import {
+  LoginCookieResponseDto,
+  RefreshCookieResponseDto,
+} from "./dto/auth-cookie-response.dto";
 import { NullableType } from "../utils/types/nullable.type";
 import { User } from "../users/domain/user";
-import { RefreshResponseDto } from "./dto/refresh-response.dto";
 import { Response as ExpressResponse } from "express";
 import { SkipRlsContext } from "../rls/rls.guard";
 
@@ -94,19 +96,21 @@ export class AuthController {
   })
   @Post("email/login")
   @ApiOkResponse({
-    type: LoginResponseDto,
+    type: LoginCookieResponseDto,
   })
   @HttpCode(HttpStatus.OK)
   public async login(
     @Body() loginDto: AuthEmailLoginDto,
     @Response({ passthrough: true }) res: ExpressResponse,
-  ): Promise<LoginResponseDto> {
-    const result = await this.service.validateLogin(loginDto);
-    res.cookie("token", result.token, COOKIE_OPTIONS);
-    if (result.refreshToken) {
-      res.cookie("refreshToken", result.refreshToken, REFRESH_COOKIE_OPTIONS);
+  ): Promise<LoginCookieResponseDto> {
+    const { token, refreshToken, tokenExpires, user } =
+      await this.service.validateLogin(loginDto);
+    res.cookie("token", token, COOKIE_OPTIONS);
+    if (refreshToken) {
+      res.cookie("refreshToken", refreshToken, REFRESH_COOKIE_OPTIONS);
     }
-    return result;
+    // Tokens go out only as httpOnly cookies, never in the JSON body.
+    return { tokenExpires, user };
   }
 
   @Throttle({
@@ -179,7 +183,7 @@ export class AuthController {
 
   @ApiCookieAuth("token")
   @ApiOkResponse({
-    type: RefreshResponseDto,
+    type: RefreshCookieResponseDto,
   })
   @SerializeOptions({
     groups: ["me"],
@@ -190,16 +194,18 @@ export class AuthController {
   public async refresh(
     @Request() request,
     @Response({ passthrough: true }) res: ExpressResponse,
-  ): Promise<RefreshResponseDto> {
-    const result = await this.service.refreshToken({
-      sessionId: request.user.sessionId,
-      hash: request.user.hash,
-    });
-    res.cookie("token", result.token, COOKIE_OPTIONS);
-    if (result.refreshToken) {
-      res.cookie("refreshToken", result.refreshToken, REFRESH_COOKIE_OPTIONS);
+  ): Promise<RefreshCookieResponseDto> {
+    const { token, refreshToken, tokenExpires } =
+      await this.service.refreshToken({
+        sessionId: request.user.sessionId,
+        hash: request.user.hash,
+      });
+    res.cookie("token", token, COOKIE_OPTIONS);
+    if (refreshToken) {
+      res.cookie("refreshToken", refreshToken, REFRESH_COOKIE_OPTIONS);
     }
-    return result;
+    // Tokens go out only as httpOnly cookies, never in the JSON body.
+    return { tokenExpires };
   }
 
   @ApiCookieAuth("token")
