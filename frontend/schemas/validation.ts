@@ -29,7 +29,7 @@ export const userSchema = z.object({
     .max(255, 'Last name must be less than 255 characters')
     .optional(),
   role: z.enum(['admin', 'user', 'fitter', 'factory', 'supervisor'], {
-    errorMap: () => ({ message: 'Invalid role' })
+    error: 'Invalid role'
   }).optional(),
 });
 
@@ -156,7 +156,7 @@ export const searchSchema = z.object({
     .regex(/^[a-zA-Z0-9_]+$/, 'Sort field can only contain letters, numbers, and underscores')
     .optional(),
   sortOrder: z.enum(['asc', 'desc'], {
-    errorMap: () => ({ message: 'Sort order must be asc or desc' })
+    error: 'Sort order must be asc or desc'
   }).default('desc'),
 });
 
@@ -209,7 +209,7 @@ export function validateData<T>(schema: z.ZodSchema<T>, data: unknown): { succes
     if (error instanceof z.ZodError) {
       return { 
         success: false, 
-        errors: error.errors.map(err => `${err.path.join('.')}: ${err.message}`)
+        errors: error.issues.map(err => `${err.path.join('.')}: ${err.message}`)
       };
     }
     return { 

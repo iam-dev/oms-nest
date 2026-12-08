@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  turbopack: {
+    resolveAlias: {
+      // unzipper (via exceljs) lazily requires the AWS SDK for an S3 helper
+      // that exceljs never calls; stub it so the bundle resolves.
+      '@aws-sdk/client-s3': './shims/empty-module.js',
+    },
+  },
   async headers() {
     return [
       {
