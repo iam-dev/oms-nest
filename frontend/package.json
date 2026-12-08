@@ -109,7 +109,10 @@
     "exceljs": {
       "unzipper": "^0.12.5",
       "uuid": "^11.1.1",
-      "archiver": "^7.0.1"
+      "archiver": {
+        ".": "^7.0.1",
+        "readdir-glob": "^4.0.0"
+      }
     },
     "dompurify": ">=3.5.0",
     "glob@>=9": "^14.0.8",
