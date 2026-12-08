@@ -4,7 +4,7 @@ This guide covers setting up the OMS development environment and running the bac
 
 ## Prerequisites
 
-- **Node.js 22** (22.13 or newer) and **npm 8+**: CI runs Node 22, and the backend's ESLint 10 needs ^20.19, ^22.13 or >=24
+- **Node.js 22** (22.22.2 or newer) and **npm 8+**: CI runs Node 22, and the backend's dev tooling (release-it, its changelog plugin, hygen's ignore-walk) needs ^22.22.2, ^24.15 or >=26
 - **Docker Desktop** (required for PostgreSQL, Redis, and other services)
 - **Git 2.30+**
 
@@ -347,7 +347,7 @@ npm run migration:run
 ### Node Version Issues
 
 ```bash
-node --version  # Should be v22.13 or newer
+node --version  # Should be v22.22.2 or newer
 
 # Use nvm to manage versions (the repo root has an .nvmrc)
 nvm install 22
